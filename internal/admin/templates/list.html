@@ -1,0 +1,56 @@
+<div class="toolbar">
+  {{if .SearchURL}}
+  <form method="get" action="{{.SearchURL}}" class="search">
+    <input name="q" value="{{.Q}}" placeholder="Cari...">
+    {{if .FilterName}}
+    <select name="{{.FilterName}}">
+      <option value="">Semua</option>
+      {{range .FilterOptions}}<option value="{{.Value}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>{{end}}
+    </select>
+    {{end}}
+    <button class="btn" type="submit">Cari</button>
+  </form>
+  {{end}}
+  {{if .CanAdd}}<a class="btn primary" href="{{.AddURL}}">+ Tambah</a>{{end}}
+</div>
+
+{{if .BulkURL}}<form method="post" action="{{.BulkURL}}">
+  <input type="hidden" name="_csrf" value="{{.CSRF}}">
+{{end}}
+<table>
+  <thead>
+    <tr>
+      {{if .Selectable}}<th class="cb"><input type="checkbox" onclick="for(const e of document.querySelectorAll('input[name=ids]')) e.checked=this.checked"></th>{{end}}
+      {{range .Columns}}<th>{{.}}</th>{{end}}
+      {{if .HasEdit}}<th></th>{{end}}
+    </tr>
+  </thead>
+  <tbody>
+  {{range .Rows}}
+    <tr>
+      {{if $.Selectable}}<td><input type="checkbox" name="ids" value="{{.ID}}"></td>{{end}}
+      {{range .Cells}}<td>{{.}}</td>{{end}}
+      {{if $.HasEdit}}<td class="nowrap">{{if .EditURL}}<a class="btn small" href="{{.EditURL}}">Edit</a>{{end}}
+        {{if .DeleteURL}}<form method="post" action="{{.DeleteURL}}" class="inline" onsubmit="return confirm('Hapus data ini?')"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="btn small danger" type="submit">Hapus</button></form>{{end}}
+      </td>{{end}}
+    </tr>
+  {{else}}
+    <tr><td colspan="20" class="muted">Belum ada data.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{if .BulkURL}}
+  <div class="bulk">
+    <select name="action"><option value="export_kartu">Export kartu siswa</option></select>
+    <button class="btn primary" type="submit">Jalankan</button>
+  </div>
+</form>
+{{end}}
+
+{{if .Pager}}
+<div class="pager">
+  {{if .PrevURL}}<a class="btn small" href="{{.PrevURL}}">‹ Sebelumnya</a>{{end}}
+  <span class="muted">Halaman {{.Page}}</span>
+  {{if .NextURL}}<a class="btn small" href="{{.NextURL}}">Berikutnya ›</a>{{end}}
+</div>
+{{end}}

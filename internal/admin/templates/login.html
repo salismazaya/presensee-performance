@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk Admin · Presensee</title>
+<link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body class="loginpage">
+<div class="loginbox">
+  <img src="/logo.png" alt="Presensee" class="loginlogo">
+  <h1>Presensee Admin</h1>
+  {{if .Err}}<div class="flash err">{{.Err}}</div>{{end}}
+  <form method="post" action="/admin/login/">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <input type="hidden" name="next" value="{{.Next}}">
+    <label>Username</label>
+    <input name="username" autofocus required>
+    <label>Password</label>
+    <input type="password" name="password" required>
+    <button class="btn primary" type="submit">Masuk</button>
+  </form>
+</div>
+</body>
+</html>

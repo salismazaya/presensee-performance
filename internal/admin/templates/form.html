@@ -1,0 +1,41 @@
+{{if .Err}}<div class="flash err">{{.Err}}</div>{{end}}
+<form method="post" enctype="multipart/form-data" class="card form">
+  <input type="hidden" name="_csrf" value="{{.CSRF}}">
+  {{range .Fields}}
+  <div class="field">
+    <label>{{.Label}}</label>
+    {{if eq .Kind "textarea"}}
+      <textarea name="{{.Name}}" rows="4">{{.Value}}</textarea>
+    {{else if eq .Kind "select"}}
+      <select name="{{.Name}}">
+        {{range .Options}}<option value="{{.Value}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+    {{else if eq .Kind "multiselect"}}
+      <div class="checks">
+        {{range .Options}}<label class="check"><input type="checkbox" name="{{.FieldName}}" value="{{.Value}}" {{if .Checked}}checked{{end}}> {{.Label}}</label>{{end}}
+      </div>
+    {{else if eq .Kind "checkbox"}}
+      <input type="checkbox" name="{{.Name}}" value="1" {{if eq .Value "1"}}checked{{end}}>
+    {{else if eq .Kind "file"}}
+      <input type="file" name="{{.Name}}">
+    {{else if eq .Kind "time"}}
+      <input type="time" name="{{.Name}}" value="{{.Value}}">
+    {{else if eq .Kind "date"}}
+      <input type="date" name="{{.Name}}" value="{{.Value}}">
+    {{else if eq .Kind "datetime"}}
+      <input type="datetime-local" name="{{.Name}}" value="{{.Value}}">
+    {{else if eq .Kind "password"}}
+      <input type="password" name="{{.Name}}" autocomplete="new-password">
+    {{else if eq .Kind "number"}}
+      <input type="number" name="{{.Name}}" value="{{.Value}}" {{if .Required}}required{{end}}>
+    {{else}}
+      <input type="text" name="{{.Name}}" value="{{.Value}}" {{if .Required}}required{{end}}>
+    {{end}}
+    {{if .Help}}<small>{{.Help}}</small>{{end}}
+  </div>
+  {{end}}
+  <div class="actions">
+    <button class="btn primary" type="submit">Simpan</button>
+    <a class="btn" href="{{.CancelURL}}">Batal</a>
+  </div>
+</form>

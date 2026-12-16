@@ -1,0 +1,24 @@
+<div class="card form">
+  <form method="post" action="/admin/export-absensi/">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <div class="field">
+      <label>Kelas</label>
+      <select name="kelas" required>
+        {{range .Kelas}}<option value="{{.Value}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+    </div>
+    <div class="field">
+      <label>Bulan</label>
+      <select name="month">
+        {{range .Months}}<option value="{{.Value}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+    </div>
+    <div class="field">
+      <label>Tahun</label>
+      <select name="year">
+        {{range .Years}}<option value="{{.Value}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+    </div>
+    <div class="actions"><button class="btn primary" type="submit">Download Excel</button></div>
+  </form>
+</div>

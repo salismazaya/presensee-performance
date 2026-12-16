@@ -1,0 +1,11 @@
+DROP TABLE piket_pending;
+DROP TABLE admin_sessions;
+DROP TABLE data;
+DROP TABLE absensi_session_kelas;
+DROP TABLE absensi_sessions;
+DROP TABLE absensi;
+DROP TABLE kunci_absensi;
+DROP TABLE siswa;
+DROP TABLE kelas_sekretaris;
+DROP TABLE kelas;
+DROP TABLE users;

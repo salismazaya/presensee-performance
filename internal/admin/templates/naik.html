@@ -1,0 +1,19 @@
+<div class="card form">
+  <p>Pindahkan seluruh siswa dari kelas lama ke kelas baru. Kelas lama akan dinonaktifkan.</p>
+  <form method="post" action="/admin/naik-kelas/">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    {{if .Result}}<div class="flash ok">{{.Result}}</div>{{end}}
+    <div class="field">
+      <label>Kelas Lama</label>
+      <select name="old_kelas_id" required>
+        <option value="">— pilih —</option>
+        {{range .Kelas}}<option value="{{.Value}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+    </div>
+    <div class="field">
+      <label>Nama Kelas Baru</label>
+      <input type="text" name="new_kelas_name" value="{{.NewName}}" required>
+    </div>
+    <div class="actions"><button class="btn primary" type="submit">Proses</button></div>
+  </form>
+</div>

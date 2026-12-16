@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · Presensee</title>
+<link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><img src="/logo.png" alt=""><span>Presensee</span></div>
+    <nav>
+      <a href="/admin/" class="{{if eq .Active "dashboard"}}active{{end}}">Dashboard</a>
+      <a href="/admin/main/user/" class="{{if eq .Active "user"}}active{{end}}">Pengguna</a>
+      <a href="/admin/main/kelas/" class="{{if eq .Active "kelas"}}active{{end}}">Kelas</a>
+      <a href="/admin/main/siswa/" class="{{if eq .Active "siswa"}}active{{end}}">Siswa</a>
+      <a href="/admin/main/absensi/" class="{{if eq .Active "absensi"}}active{{end}}">Absensi</a>
+      <a href="/admin/main/kunciabsensi/" class="{{if eq .Active "kunciabsensi"}}active{{end}}">Kunci Absensi</a>
+      <a href="/admin/main/absensisession/" class="{{if eq .Active "absensisession"}}active{{end}}">Jadwal QR</a>
+      <a href="/admin/main/data/" class="{{if eq .Active "data"}}active{{end}}">Data Sekolah</a>
+      <div class="sep">Utilitas</div>
+      <a href="/admin/naik-kelas/" class="{{if eq .Active "naikkelas"}}active{{end}}">Naik Kelas</a>
+      <a href="/admin/import-siswa/" class="{{if eq .Active "import"}}active{{end}}">Import Siswa</a>
+      <a href="/admin/export-absensi/" class="{{if eq .Active "export"}}active{{end}}">Export Absensi</a>
+    </nav>
+    <div class="who">
+      <span>{{.User.DisplayName}}</span>
+      <form method="post" action="/admin/logout/"><input type="hidden" name="_csrf" value="{{.CSRF}}"><button class="linkbtn">Keluar</button></form>
+    </div>
+  </aside>
+  <main>
+    <header><h1>{{.Title}}</h1></header>
+    {{if .Flash}}<div class="flash ok">{{.Flash}}</div>{{end}}
+    {{if .Err}}<div class="flash err">{{.Err}}</div>{{end}}
+    {{.Body}}
+  </main>
+</div>
+</body>
+</html>

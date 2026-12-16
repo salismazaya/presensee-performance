@@ -1,0 +1,11 @@
+<div class="card form">
+  <p>Upload file <b>.xlsx</b> dengan kolom: <b>Nama</b>, <b>Kelas</b>, <b>NIS</b>, <b>NISN</b> (baris pertama header).</p>
+  <form method="post" action="/admin/import-siswa/" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <div class="field">
+      <label>File Excel</label>
+      <input type="file" name="excel_file" accept=".xlsx" required>
+    </div>
+    <div class="actions"><button class="btn primary" type="submit">Import</button></div>
+  </form>
+</div>
