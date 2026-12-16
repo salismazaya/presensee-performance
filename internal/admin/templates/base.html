@@ -9,8 +9,24 @@
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><img src="/logo.png" alt=""><span>Presensee</span></div>
-    <nav>
+    <div class="brand"><img src="/logo.png" alt="Logo Presensee"><span>Presensee</span></div>
+    <details class="mobile-menu">
+      <summary>Menu <span aria-hidden="true">☰</span></summary>
+      <nav class="mobile-nav">
+        <a href="/admin/" class="{{if eq .Active "dashboard"}}active{{end}}">Dashboard</a>
+        <a href="/admin/main/user/" class="{{if eq .Active "user"}}active{{end}}">Pengguna</a>
+        <a href="/admin/main/kelas/" class="{{if eq .Active "kelas"}}active{{end}}">Kelas</a>
+        <a href="/admin/main/siswa/" class="{{if eq .Active "siswa"}}active{{end}}">Siswa</a>
+        <a href="/admin/main/absensi/" class="{{if eq .Active "absensi"}}active{{end}}">Absensi</a>
+        <a href="/admin/main/kunciabsensi/" class="{{if eq .Active "kunciabsensi"}}active{{end}}">Kunci Absensi</a>
+        <a href="/admin/main/absensisession/" class="{{if eq .Active "absensisession"}}active{{end}}">Jadwal QR</a>
+        <a href="/admin/main/data/" class="{{if eq .Active "data"}}active{{end}}">Data Sekolah</a>
+        <a href="/admin/naik-kelas/" class="{{if eq .Active "naikkelas"}}active{{end}}">Naik Kelas</a>
+        <a href="/admin/import-siswa/" class="{{if eq .Active "import"}}active{{end}}">Import Siswa</a>
+        <a href="/admin/export-absensi/" class="{{if eq .Active "export"}}active{{end}}">Export Absensi</a>
+      </nav>
+    </details>
+    <nav class="desktop-nav">
       <a href="/admin/" class="{{if eq .Active "dashboard"}}active{{end}}">Dashboard</a>
       <a href="/admin/main/user/" class="{{if eq .Active "user"}}active{{end}}">Pengguna</a>
       <a href="/admin/main/kelas/" class="{{if eq .Active "kelas"}}active{{end}}">Kelas</a>
