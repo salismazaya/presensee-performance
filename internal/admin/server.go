@@ -283,6 +283,7 @@ func (s *Server) setupGet(c *fiber.Ctx) error {
 	if n > 0 {
 		return c.Status(fiber.StatusForbidden).SendString("Setup sudah dilakukan")
 	}
+	c.Set(fiber.HeaderContentType, fiber.MIMETextHTMLCharsetUTF8)
 	return c.Status(fiber.StatusOK).SendString(setupHTML(""))
 }
 
@@ -292,10 +293,10 @@ func (s *Server) setupPost(c *fiber.Ctx) error {
 	confirm := c.FormValue("confirm_password")
 
 	if password != confirm {
-		return c.Status(fiber.StatusOK).SendString(setupHTML("Password tidak cocok."))
+		return setupResponse(c, fiber.StatusOK, "Password tidak cocok.")
 	}
 	if len(password) < 6 {
-		return c.Status(fiber.StatusOK).SendString(setupHTML("Password minimal 6 karakter."))
+		return setupResponse(c, fiber.StatusOK, "Password minimal 6 karakter.")
 	}
 	hash, err := auth.HashPassword(password)
 	if err != nil {
@@ -324,6 +325,11 @@ func (s *Server) setupPost(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusForbidden).SendString("Setup sudah dilakukan")
 	}
 	return c.Redirect("/admin/login/", fiber.StatusFound)
+}
+
+func setupResponse(c *fiber.Ctx, status int, errMsg string) error {
+	c.Set(fiber.HeaderContentType, fiber.MIMETextHTMLCharsetUTF8)
+	return c.Status(status).SendString(setupHTML(errMsg))
 }
 
 func setupHTML(errMsg string) string {
