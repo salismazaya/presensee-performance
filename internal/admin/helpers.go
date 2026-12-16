@@ -33,6 +33,7 @@ type Field struct {
 	FieldName string
 	Required  bool
 	Options   []Option
+	Values    []string
 }
 
 type Row struct {

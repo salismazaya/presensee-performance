@@ -14,6 +14,12 @@
       <div class="checks">
         {{range .Options}}<label class="check"><input type="checkbox" name="{{.FieldName}}" value="{{.Value}}" {{if .Checked}}checked{{end}}> {{.Label}}</label>{{end}}
       </div>
+    {{else if eq .Kind "repeatable"}}
+      {{$field := .}}<div class="repeatable-list" data-repeatable="{{$field.Name}}">
+        {{range $field.Values}}<input type="text" name="{{$field.Name}}" value="{{.}}" placeholder="Nama siswa">{{end}}
+        {{if not $field.Values}}<input type="text" name="{{$field.Name}}" placeholder="Nama siswa">{{end}}
+        <button class="btn small" type="button" data-add-row="{{$field.Name}}">Tambah baris</button>
+      </div>
     {{else if eq .Kind "checkbox"}}
       <input type="checkbox" name="{{.Name}}" value="1" {{if eq .Value "1"}}checked{{end}}>
     {{else if eq .Kind "file"}}
@@ -38,4 +44,20 @@
     <button class="btn primary" type="submit">Simpan</button>
     <a class="btn" href="{{.CancelURL}}">Batal</a>
   </div>
+<style>
+.repeatable-list{display:grid;gap:8px}.repeatable-list input{width:100%}
+</style>
+<script>
+document.addEventListener('click', function (event) {
+  const button = event.target.closest('[data-add-row]');
+  if (!button) return;
+  const list = button.closest('.repeatable-list');
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.name = button.dataset.addRow;
+  input.placeholder = 'Nama siswa';
+  list.insertBefore(input, button);
+  input.focus();
+});
+</script>
 </form>

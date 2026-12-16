@@ -74,6 +74,51 @@ func strconv64(n int64) string {
 	return fmt.Sprintf("%d", n)
 }
 
+func TestAdminKelasMultiSiswa(t *testing.T) {
+	e := newAdminEnv(t)
+	e.seedAdmin(true)
+	e.login()
+	resp, _ := e.postForm("/admin/main/kelas/add/", url.Values{
+		"name": {"XI-MULTI"}, "active": {"1"},
+		"siswa_baru": {"Andi", "Budi", "Cici"},
+	})
+	if resp.StatusCode != 302 {
+		t.Fatalf("kelas multi add: %d", resp.StatusCode)
+	}
+	var kelasID int64
+	if err := e.store.DB.QueryRow(`SELECT id FROM kelas WHERE name='XI-MULTI'`).Scan(&kelasID); err != nil {
+		t.Fatal(err)
+	}
+	var count int
+	if err := e.store.DB.QueryRow(`SELECT COUNT(*) FROM siswa WHERE kelas_id = ?`, kelasID).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
+	if count != 3 {
+		t.Fatalf("student count = %d, want 3", count)
+	}
+}
+
+func TestAdminKelasSekretaris(t *testing.T) {
+	e := newAdminEnv(t)
+	e.seedAdmin(true)
+	sek := e.seedUser("sek01", "sekretaris", "sek-token")
+	e.login()
+	resp, _ := e.postForm("/admin/main/kelas/add/", url.Values{
+		"name": {"XI-SEK"}, "active": {"1"},
+		"sekretaris": {strconv64(sek)},
+	})
+	if resp.StatusCode != 302 {
+		t.Fatalf("kelas secretary add: %d", resp.StatusCode)
+	}
+	var count int
+	if err := e.store.DB.QueryRow(`SELECT COUNT(*) FROM kelas_sekretaris ks JOIN kelas k ON k.id = ks.kelas_id WHERE k.name = 'XI-SEK' AND ks.user_id = ?`, sek).Scan(&count); err != nil {
+		t.Fatal(err)
+	}
+	if count != 1 {
+		t.Fatalf("secretary relation count = %d, want 1", count)
+	}
+}
+
 func TestAdminKelasSiswaAndAbsensiRules(t *testing.T) {
 	e := newAdminEnv(t)
 	e.seedAdmin(true)

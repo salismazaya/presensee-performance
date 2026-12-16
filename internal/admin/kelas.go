@@ -95,7 +95,7 @@ type kelasInput struct {
 	Active     bool
 	Wali       int64
 	Sekretaris []int64
-	SiswaBaru  string
+	SiswaBaru  []string
 }
 
 func (s *Server) kelasForm(c *fiber.Ctx) error {
@@ -178,7 +178,7 @@ func (s *Server) renderKelasForm(c *fiber.Ctx, id int64, in kelasInput, errMsg s
 		{Name: "active", Label: "Aktif", Kind: "checkbox", Value: boolCheck(in.Active)},
 		{Name: "wali_kelas", Label: "Wali Kelas", Kind: "select", Options: waliOpts},
 		{Name: "sekretaris", Label: "Sekretaris", Kind: "multiselect", Options: sekOpts},
-		{Name: "siswa_baru", Label: "Tambah Siswa Cepat", Kind: "text", Value: in.SiswaBaru, Help: "Opsional: nama siswa baru di kelas ini"},
+		{Name: "siswa_baru", Label: "Tambah Siswa", Kind: "repeatable", Values: in.SiswaBaru, Help: "Opsional: tambah satu baris per nama siswa yang masuk kelas ini"},
 	}
 	title := "Tambah Kelas"
 	if id > 0 {
@@ -202,7 +202,7 @@ func (s *Server) kelasSave(c *fiber.Ctx) error {
 		Name:      strings.TrimSpace(c.FormValue("name")),
 		Active:    checkboxOn(c, "active"),
 		Wali:      parseFormInt64(c.FormValue("wali_kelas")),
-		SiswaBaru: strings.TrimSpace(c.FormValue("siswa_baru")),
+		SiswaBaru: formMulti(c, "siswa_baru"),
 	}
 	if in.Name == "" {
 		return s.redirectMsg(c, back, "", "Nama kelas wajib diisi")
@@ -270,8 +270,12 @@ func (s *Server) kelasSave(c *fiber.Ctx) error {
 				return err
 			}
 		}
-		if in.SiswaBaru != "" {
-			if _, err := tx.Exec(`INSERT INTO siswa (fullname, kelas_id) VALUES (?, ?)`, in.SiswaBaru, kelasID); err != nil {
+		for _, name := range in.SiswaBaru {
+			name = strings.TrimSpace(name)
+			if name == "" {
+				continue
+			}
+			if _, err := tx.Exec(`INSERT INTO siswa (fullname, kelas_id) VALUES (?, ?)`, name, kelasID); err != nil {
 				return err
 			}
 		}
