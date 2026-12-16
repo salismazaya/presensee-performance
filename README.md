@@ -1,57 +1,136 @@
+## Peringatan
+
+Software ini gratis.
+
+- Diperbolehkan untuk penggunaan pribadi atau instansi internal.
+- Dilarang menjual software ini atau memakainya untuk tujuan komersial tanpa izin.
+
+---
+
 # Presensee
 
-Sistem absensi siswa offline-first. Frontend tetap React 19/Vite/PWA; backend memakai Go Fiber dan SQLite.
+![Presensee Intro](screenshots/intro.jpg)
 
-## Stack
+> Sistem absensi siswa offline-first, tetap dapat dipakai saat koneksi internet tidak tersedia.
 
-- Go Fiber v2
-- SQLite (`modernc.org/sqlite`, tanpa CGO)
-- React 19/Vite/Tailwind/DaisyUI (frontend tidak diubah)
-- Admin panel SSR Go
-- PDF rekap Go murni (`fpdf`)
+Presensee adalah aplikasi absensi siswa berbasis web untuk sekolah. Absensi dapat dicatat saat offline dan disinkronkan kembali ketika perangkat terhubung ke server.
 
-Tidak memakai Redis, cache server, PostgreSQL, MySQL, Python, Django, atau wkhtmltopdf.
+Repository ini adalah **versi Go** dari [presensee-public](https://github.com/salismazaya/presensee-public). Frontend React tetap dipakai, sedangkan backend Django diganti dengan Go Fiber dan SQLite agar aplikasi mudah dijalankan tanpa memasang server database, Redis, Python, atau wkhtmltopdf. Server berjalan dari satu binary Go.
 
-## Menjalankan lokal
+## Fitur utama
+
+- **Offline-first**: absensi tetap dapat diisi tanpa internet.
+- **Akses berbasis peran**:
+  - Sekretaris: input absensi harian.
+  - Wali kelas: memantau dan mengunci absensi.
+  - Kesiswaan: melihat rekap seluruh kelas.
+  - Guru piket: absensi siswa melalui QR code.
+  - Admin: mengelola data sekolah dari panel admin.
+- **Rekap absensi**: daftar bulan, progres absensi, rekap PDF, dan unduh file rekap.
+- **Administrasi sekolah**: kelola pengguna, kelas, siswa, jadwal QR, kunci absensi, impor siswa XLSX, dan ekspor absensi XLSX.
+- **PWA React**: antarmuka responsif dengan data offline pada perangkat pengguna.
+
+![Preview](screenshots/preview.jpg "Presensee Preview")
+
+## Perbedaan dari versi Python
+
+Versi asli memakai Django, database server PostgreSQL atau MySQL, Redis, serta wkhtmltopdf. Versi ini memakai:
+
+- Go Fiber untuk API, SSR, dan panel admin.
+- SQLite yang tersimpan sebagai satu file database.
+- Penyimpanan file lokal untuk rekap PDF.
+- Generator PDF Go murni.
+- Satu binary server setelah proses build.
+
+Tidak perlu memasang Redis atau server database terpisah.
+
+## Kebutuhan
+
+Untuk membangun aplikasi dari source:
+
+1. [Go](https://go.dev/) 1.23 atau lebih baru.
+2. [Bun](https://bun.sh/) untuk membangun frontend React.
+3. Git.
+
+Untuk menjalankan binary yang sudah dibangun, cukup siapkan file frontend hasil build dan file konfigurasi `.env`.
+
+## Instalasi
 
 ```bash
+git clone git@github.com:salismazaya/presensee-performance.git
+cd presensee-performance
 cp .env.example .env
-cd frontend && bun install && bun run build && cd ..
+```
+
+Bangun frontend sekali:
+
+```bash
+cd frontend
+bun install
+bun run build
+cd ..
+```
+
+Buat skema SQLite secara manual. Server tidak menjalankan migrasi otomatis saat boot:
+
+```bash
 go run ./cmd/migrate up
+```
+
+Jalankan aplikasi saat development:
+
+```bash
 go run ./cmd/server
 ```
 
-Akses `http://127.0.0.1:8000/setup` untuk membuat admin pertama. Setelah itu admin ada di `/admin/`.
+Atau bangun dan jalankan satu binary:
+
+```bash
+go build -o bin/presensee ./cmd/server
+./bin/presensee
+```
+
+Akses `http://127.0.0.1:8000/setup` untuk membuat admin pertama. Setelah setup, panel admin tersedia di `/admin/`.
 
 ## Migrasi database
 
-Migrasi **tidak pernah otomatis** berjalan ketika server boot.
-
 ```bash
-# setara Django migrate
+# Jalankan seluruh migrasi pending
 go run ./cmd/migrate
 # atau
 go run ./cmd/migrate up
 
-# status migrasi
+# Lihat status migrasi
 go run ./cmd/migrate status
 
-# membuat pasangan SQL kosong; isi SQL sendiri
+# Buat pasangan file SQL kosong untuk diisi manual
 go run ./cmd/migrate create add_feature
 
-# rollback satu migrasi / seluruh migrasi
+# Rollback satu atau seluruh migrasi
 go run ./cmd/migrate down 1
 go run ./cmd/migrate down all
 ```
 
-`create` menghasilkan:
+Perintah `create` menghasilkan dua file kosong:
 
 ```text
 internal/db/migrations/000N_add_feature.up.sql
 internal/db/migrations/000N_add_feature.down.sql
 ```
 
-File itu kosong. Isi SQL up/down secara manual, lalu rebuild binary agar migration baru ikut ter-embed.
+Isi SQL `up` dan `down` secara manual. Build ulang binary setelah membuat file migrasi agar migrasi baru ikut ter-embed ke binary.
+
+## Konfigurasi
+
+| Variabel | Default | Keterangan |
+|---|---|---|
+| `PORT` | `8000` | Port server |
+| `DATABASE_PATH` | `./presensee.db` | Lokasi file SQLite |
+| `MEDIA_DIR` | `./media` | Foto, logo, dan kop sekolah |
+| `FILE_STORE_DIR` | `./var/files` | Rekap PDF sementara, berlaku 24 jam |
+| `FRONTEND_DIST` | `./frontend/dist` | Hasil build frontend |
+| `BASE_URL` | kosong | URL publik untuk API pada halaman SSR |
+| `TIME_ZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 
 ## Perintah pengembangan
 
@@ -64,18 +143,6 @@ make vet
 make build
 ```
 
-## Konfigurasi
+## Kredit
 
-| Variabel | Default | Keterangan |
-|---|---|---|
-| `PORT` | `8000` | Port server |
-| `DATABASE_PATH` | `./presensee.db` | Lokasi SQLite |
-| `MEDIA_DIR` | `./media` | Foto/logo/kop sekolah |
-| `FILE_STORE_DIR` | `./var/files` | File rekap PDF sementara (TTL 24 jam) |
-| `FRONTEND_DIST` | `./frontend/dist` | Hasil build frontend |
-| `BASE_URL` | kosong | URL publik, untuk injeksi API SSR |
-| `TIME_ZONE` | `Asia/Jakarta` | Zona waktu |
-
-## Lisensi
-
-Gratis untuk penggunaan pribadi atau internal instansi. Dilarang menjual atau memakai untuk komersial tanpa izin.
+Dibuat oleh [Salis Mazaya](https://mazaya.is-a.dev).
