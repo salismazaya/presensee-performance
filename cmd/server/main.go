@@ -3,12 +3,12 @@ package main
 import (
 	"log"
 
-	"github.com/salismazaya/presensee/internal/admin"
-	"github.com/salismazaya/presensee/internal/api"
-	"github.com/salismazaya/presensee/internal/config"
-	"github.com/salismazaya/presensee/internal/db"
-	"github.com/salismazaya/presensee/internal/filestore"
-	"github.com/salismazaya/presensee/internal/web"
+	"github.com/salismazaya/presensee-performance/internal/admin"
+	"github.com/salismazaya/presensee-performance/internal/api"
+	"github.com/salismazaya/presensee-performance/internal/config"
+	"github.com/salismazaya/presensee-performance/internal/db"
+	"github.com/salismazaya/presensee-performance/internal/filestore"
+	"github.com/salismazaya/presensee-performance/internal/web"
 )
 
 func main() {

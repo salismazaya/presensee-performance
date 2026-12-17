@@ -5,7 +5,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/salismazaya/presensee/internal/filestore"
+	"github.com/salismazaya/presensee-performance/internal/filestore"
 )
 
 func (s *Server) getFile(c *fiber.Ctx) error {

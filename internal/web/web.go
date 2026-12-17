@@ -13,9 +13,9 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/salismazaya/presensee/internal/config"
-	"github.com/salismazaya/presensee/internal/db"
-	"github.com/salismazaya/presensee/internal/filestore"
+	"github.com/salismazaya/presensee-performance/internal/config"
+	"github.com/salismazaya/presensee-performance/internal/db"
+	"github.com/salismazaya/presensee-performance/internal/filestore"
 )
 
 //go:embed assets/logo.png

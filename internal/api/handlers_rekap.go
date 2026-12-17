@@ -13,8 +13,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/salismazaya/presensee/internal/db"
-	"github.com/salismazaya/presensee/internal/rekap"
+	"github.com/salismazaya/presensee-performance/internal/db"
+	"github.com/salismazaya/presensee-performance/internal/rekap"
 )
 
 func (s *Server) getRekap(c *fiber.Ctx) error {

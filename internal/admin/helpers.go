@@ -13,7 +13,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 
-	"github.com/salismazaya/presensee/internal/db"
+	"github.com/salismazaya/presensee-performance/internal/db"
 )
 
 type Option struct {

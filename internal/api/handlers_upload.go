@@ -11,7 +11,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/salismazaya/presensee/internal/lzstring"
+	"github.com/salismazaya/presensee-performance/internal/lzstring"
 )
 
 type uploadItem struct {

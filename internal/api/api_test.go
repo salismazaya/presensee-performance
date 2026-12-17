@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/salismazaya/presensee/internal/db"
-	"github.com/salismazaya/presensee/internal/lzstring"
+	"github.com/salismazaya/presensee-performance/internal/db"
+	"github.com/salismazaya/presensee-performance/internal/lzstring"
 )
 
 func TestPingVersion(t *testing.T) {

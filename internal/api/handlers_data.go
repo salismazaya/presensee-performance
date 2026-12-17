@@ -9,7 +9,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/salismazaya/presensee/internal/db"
+	"github.com/salismazaya/presensee-performance/internal/db"
 )
 
 func sqlQuote(s string) string {

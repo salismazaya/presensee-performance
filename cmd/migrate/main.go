@@ -6,8 +6,8 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/salismazaya/presensee/internal/config"
-	"github.com/salismazaya/presensee/internal/db"
+	"github.com/salismazaya/presensee-performance/internal/config"
+	"github.com/salismazaya/presensee-performance/internal/db"
 )
 
 const migrationsDir = "internal/db/migrations"

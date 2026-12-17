@@ -1,4 +1,4 @@
-module github.com/salismazaya/presensee
+module github.com/salismazaya/presensee-performance
 
 go 1.26.0
 
