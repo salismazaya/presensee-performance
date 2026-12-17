@@ -186,6 +186,16 @@ export async function refreshDatabase(token: string): Promise<string> {
   }
 }
 
+export async function getDatabaseVersion(token: string): Promise<string> {
+  const baseUrl = getApiBaseUrl();
+  const response = await axios.get(baseUrl + "/db_version", {
+    headers: {
+      Authorization: "Bearer " + token,
+    },
+  });
+  return String(response.data).trim();
+}
+
 export async function uploadPiketDatabase(
   token: string,
   data: PiketUploadData[]

@@ -19,8 +19,21 @@ func TestPingVersion(t *testing.T) {
 		t.Fatalf("ping: %d %q", resp.StatusCode, body)
 	}
 	resp, body = e.req("GET", "/api/version", nil, "")
-	if resp.StatusCode != 200 || !strings.HasPrefix(string(body), "2.1.3") {
+	if resp.StatusCode != 200 || !strings.HasPrefix(string(body), "2.0.0-performance") {
 		t.Fatalf("version: %d %q", resp.StatusCode, body)
+	}
+}
+
+func TestDatabaseVersionEndpoint(t *testing.T) {
+	e := newTestEnv(t)
+	e.seedUser("testuser", "guru_piket", "Test User", "testtoken")
+	resp, body := e.req("GET", "/api/db_version", nil, "testtoken")
+	if resp.StatusCode != 200 || strings.TrimSpace(string(body)) != "2" {
+		t.Fatalf("db_version: %d %q", resp.StatusCode, body)
+	}
+	resp, _ = e.req("GET", "/api/data", nil, "testtoken")
+	if resp.Header.Get("X-DB-Version") != "2" {
+		t.Fatalf("X-DB-Version = %q", resp.Header.Get("X-DB-Version"))
 	}
 }
 

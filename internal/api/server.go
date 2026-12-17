@@ -59,6 +59,7 @@ func (s *Server) App() *fiber.App {
 	auth.Get("/absensi", s.getAbsensi)
 	auth.Get("/absensi/progress", s.getAbsensiProgress)
 	auth.Get("/data", s.getData)
+	auth.Get("/db_version", s.dbVersion)
 	auth.Post("/upload", s.upload)
 	auth.Post("/compressed-upload", s.compressedUpload)
 	auth.Post("/piket/upload", s.piketUpload)

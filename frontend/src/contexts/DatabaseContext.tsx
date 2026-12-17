@@ -6,12 +6,14 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { refreshDatabase } from "../helpers/api";
+import { getDatabaseVersion, refreshDatabase } from "../helpers/api";
 import useToken from "../hooks/useToken";
 import { toast } from "react-toastify";
 import useGlobalLoading from "../hooks/useGlobalLoading";
-import { getLocalDatabase } from "../helpers/database";
+import { getLocalDatabase, saveDatabaseToOPFS } from "../helpers/database";
 import initSqlJs, { type Database } from "sql.js";
+
+const DB_VERSION_KEY = "PRESENSEE_DB_VERSION";
 
 export function DatabaseContextConsumer({ children }: { children: any }) {
   const [db, setDb] = useState<Database>();
@@ -31,25 +33,49 @@ export function DatabaseContextConsumer({ children }: { children: any }) {
 
     loaded.current = true;
 
-    initSqlJs(config).then(async () => {
+    initSqlJs(config).then(async (SQL) => {
       setIsLoading(true);
-      const { exists, db } = await getLocalDatabase();
       try {
-        if (!exists) {
-          const sql = await refreshDatabase(token);
-          db.run(sql);
+        const { exists, db: localDb } = await getLocalDatabase();
+
+        let remoteVersion = "";
+        try {
+          remoteVersion = await getDatabaseVersion(token);
+        } catch {
+          remoteVersion = "";
         }
 
-        setTimeout(() => {
-          setIsLoading(false);
-        }, 500);
+        const localVersion = localStorage.getItem(DB_VERSION_KEY) || "";
+        const needRefresh =
+          !exists ||
+          (remoteVersion !== "" && localVersion !== remoteVersion);
+
+        if (needRefresh) {
+          const sql = await refreshDatabase(token);
+          const freshDb = new SQL.Database();
+          freshDb.run(sql);
+          if (
+            typeof navigator !== "undefined" &&
+            navigator.storage &&
+            typeof navigator.storage.getDirectory === "function"
+          ) {
+            saveDatabaseToOPFS(freshDb).catch(() => {});
+          }
+          if (remoteVersion !== "") {
+            localStorage.setItem(DB_VERSION_KEY, remoteVersion);
+          }
+          setDb(freshDb);
+        } else {
+          setDb(localDb);
+        }
       } catch {
         toast.error(
           "Gagal mendapatkan database, coba periksa koneksi internet atau mungkin PC server sedang mati"
         );
-        setIsLoading(false);
       } finally {
-        setDb(db);
+        setTimeout(() => {
+          setIsLoading(false);
+        }, 500);
       }
     });
   }, [token, refreshDb]);

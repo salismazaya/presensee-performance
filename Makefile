@@ -1,4 +1,4 @@
-.PHONY: build run test vet migrate-up migrate-down migrate-status migrate-create frontend-build
+.PHONY: build run test vet migrate-up migrate-down migrate-status migrate-create frontend-build release
 
 build:
 	go build -o bin/presensee ./cmd/server
@@ -27,3 +27,6 @@ migrate-create:
 
 frontend-build:
 	cd frontend && bun install && bun run build
+
+release:
+	./release.sh

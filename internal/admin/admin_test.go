@@ -117,6 +117,17 @@ func TestAdminKelasSekretaris(t *testing.T) {
 	if count != 1 {
 		t.Fatalf("secretary relation count = %d, want 1", count)
 	}
+	var kelasID int64
+	if err := e.store.DB.QueryRow(`SELECT id FROM kelas WHERE name='XI-SEK'`).Scan(&kelasID); err != nil {
+		t.Fatal(err)
+	}
+	resp, body := e.do("GET", "/admin/main/kelas/"+strconv64(kelasID)+"/change/", "", nil)
+	if resp.StatusCode != 200 {
+		t.Fatalf("kelas change page: %d", resp.StatusCode)
+	}
+	if !strings.Contains(string(body), `name="sekretaris" multiple`) {
+		t.Fatalf("sekretaris field should render as multi-select")
+	}
 }
 
 func TestAdminKelasSiswaAndAbsensiRules(t *testing.T) {

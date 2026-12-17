@@ -38,3 +38,19 @@ func TestLoadDefaults(t *testing.T) {
 		t.Fatalf("Version = %q", cfg.Version())
 	}
 }
+
+func TestVersionFromEnvOverridesFile(t *testing.T) {
+	dir := t.TempDir()
+	oldWD, _ := os.Getwd()
+	defer os.Chdir(oldWD)
+	os.Chdir(dir)
+	os.WriteFile(filepath.Join(dir, ".version"), []byte("2.1.3"), 0o644)
+	t.Setenv("VERSION", "2.0.0-performance")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Version() != "2.0.0-performance" {
+		t.Fatalf("Version = %q", cfg.Version())
+	}
+}

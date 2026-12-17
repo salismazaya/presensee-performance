@@ -141,7 +141,30 @@ make run
 make test
 make vet
 make build
+make release
 ```
+
+## Rilis bundle
+
+```bash
+./release.sh            # build frontend + binary, buat zip
+SKIP_FRONTEND=1 ./release.sh
+GOARCH=arm64 ./release.sh
+```
+
+Hasil ada di `release/presensee-performance-<versi>-<os>-<arch>.zip` dengan isi:
+
+```text
+dist/            frontend hasil build
+presensee        binary server
+.env             konfigurasi dengan path persistance
+.version         info versi
+persistance/     presensee.db + media/
+```
+
+Saat update, unduh zip baru, ekstrak, lalu pindahkan folder `persistance` lama ke folder rilis baru. Hentikan server dulu sebelum memindahkan folder.
+
+Push ke `master` menjalankan `.github/workflows/release.yml`: frontend dibangun, dua zip dibuat (`linux-amd64` dan `windows-amd64`, dengan `.env` sesuai OS), lalu keduanya diunggah ke GitHub Release dengan tag `v<versi>`.
 
 ## Kredit
 

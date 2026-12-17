@@ -345,7 +345,7 @@ export default function RekapRoute() {
       startTransition(async () => {
         try {
           // Fetch data (Worker/SQL)
-          const data = await getAnalyticsData(startDate, endDate, kelasId);
+          const data = await getAnalyticsData(db, startDate, endDate, kelasId);
           setAnalytics(data);
         } catch (error) {
           console.error("Gagal memuat analitik:", error);

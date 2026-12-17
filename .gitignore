@@ -193,3 +193,6 @@ tenant_staticfiles
 /var/
 /presensee.db*
 /.hermes/
+
+# rilis bundle
+/release/

@@ -1,8 +1,8 @@
+import { Fragment } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import useConstants from "../hooks/useConstants";
 import { ConstantsContextConsumer } from "../contexts/ConstantsContext";
-import parse from "html-react-parser";
 import { useConfirm } from "../contexts/ConfirmContext";
 
 function _About() {
@@ -57,8 +57,24 @@ function _About() {
             Ver {version}
           </p> */}
 
-          <p className="text-base-content/80 leading-relaxed text-justify">
-            {parse(constants.WELCOME_MESSAGE)}
+          <p className="text-base-content/80 leading-relaxed text-left whitespace-pre-line">
+            {constants.WELCOME_MESSAGE.split(constants.GITHUB_URL).map(
+              (part, i, parts) => (
+                <Fragment key={i}>
+                  {part}
+                  {i < parts.length - 1 && (
+                    <a
+                      href={constants.GITHUB_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="link link-primary break-all"
+                    >
+                      {constants.GITHUB_URL}
+                    </a>
+                  )}
+                </Fragment>
+              )
+            )}
           </p>
         </div>
       </div>

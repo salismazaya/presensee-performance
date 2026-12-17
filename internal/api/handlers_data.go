@@ -63,6 +63,12 @@ CREATE TABLE kelas_sekretaris (
     UNIQUE(kelas_id, siswa_id)
 );`
 
+const dumpSchemaVersion = "2"
+
+func (s *Server) dbVersion(c *fiber.Ctx) error {
+	return c.SendString(dumpSchemaVersion)
+}
+
 func (s *Server) getData(c *fiber.Ctx) error {
 	u := currentUser(c)
 	where, whereArgs := roleKelasWhere(u)
@@ -168,6 +174,7 @@ func (s *Server) getData(c *fiber.Ctx) error {
 	}
 	b.WriteString("COMMIT;")
 	c.Set("Content-Type", "text/plain; charset=utf-8")
+	c.Set("X-DB-Version", dumpSchemaVersion)
 	return c.SendString(b.String())
 }
 

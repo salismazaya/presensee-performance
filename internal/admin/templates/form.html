@@ -11,9 +11,10 @@
         {{range .Options}}<option value="{{.Value}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>{{end}}
       </select>
     {{else if eq .Kind "multiselect"}}
-      <div class="checks">
-        {{range .Options}}<label class="check"><input type="checkbox" name="{{.FieldName}}" value="{{.Value}}" {{if .Checked}}checked{{end}}> {{.Label}}</label>{{end}}
-      </div>
+      <select name="{{.Name}}" multiple size="{{if gt (len .Options) 6}}6{{else}}{{len .Options}}{{end}}">
+        {{range .Options}}<option value="{{.Value}}" {{if or .Selected .Checked}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+      <small>Tahan Ctrl/Cmd untuk memilih lebih dari satu.</small>
     {{else if eq .Kind "repeatable"}}
       {{$field := .}}<div class="repeatable-list" data-repeatable="{{$field.Name}}">
         {{range $field.Values}}<input type="text" name="{{$field.Name}}" value="{{.}}" placeholder="Nama siswa">{{end}}

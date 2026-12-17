@@ -70,6 +70,9 @@ func Load() (*Config, error) {
 }
 
 func (c *Config) Version() string {
+	if v := strings.TrimSpace(env("VERSION", "")); v != "" {
+		return v
+	}
 	b, err := os.ReadFile(c.VersionFile)
 	if err != nil {
 		return ""

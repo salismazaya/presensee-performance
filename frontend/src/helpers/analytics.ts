@@ -1,4 +1,4 @@
-import { non_blocking_db_execute } from "./worker";
+import type { Database } from "sql.js";
 
 export interface AnalyticsData {
   summary: {
@@ -35,7 +35,7 @@ const DAYS_ID = [
 ];
 
 export const getAnalyticsData = async (
-  // db: any,
+  db: Database,
   startDate?: string,
   endDate?: string,
   kelasId?: number
@@ -66,7 +66,7 @@ export const getAnalyticsData = async (
     WHERE 1=1 ${dateFilter} ${classFilter}
   `;
 
-  const summaryRes = await non_blocking_db_execute(summaryQuery, params, false);
+  const summaryRes = db.exec(summaryQuery, params);
   const summaryRow = summaryRes.length
     ? summaryRes[0].values[0]
     : [0, 0, 0, 0, 0, 0];
@@ -85,7 +85,7 @@ export const getAnalyticsData = async (
     ORDER BY a.date ASC
   `;
   // const trendRes = db.exec(trendQuery, params);
-  const trendRes = await non_blocking_db_execute(trendQuery, params, false);
+  const trendRes = db.exec(trendQuery, params);
 
   const trendData = trendRes.length
     ? trendRes[0].values.map((row: any) => ({
@@ -105,7 +105,7 @@ export const getAnalyticsData = async (
     GROUP BY day_num
   `;
 
-  const dayRes = await non_blocking_db_execute(dayQuery, params, false);
+  const dayRes = db.exec(dayQuery, params);
 
   let mostProductive = { day: "-", percentage: 0 };
   let leastProductive = { day: "-", percentage: 100 };
@@ -148,7 +148,7 @@ export const getAnalyticsData = async (
       ORDER BY percentage DESC
       LIMIT 5
     `;
-    const classRes = await non_blocking_db_execute(classQuery, null, false);
+    const classRes = db.exec(classQuery);
     classPerfData = classRes.length
       ? classRes[0].values.map((row: any) => ({
           name: row[0],

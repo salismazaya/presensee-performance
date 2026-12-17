@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 import useDatabase from "../hooks/useDatabase";
 // import { getKelasFirst } from "../helpers/database";
-import {
-  non_blocking_db_get_as_object,
-  non_blocking_db_prepare,
-  non_blocking_db_step,
-} from "../helpers/worker";
 import useSiswasKelasName from "../hooks/useSiswasKelasName";
-import { getSiswasKelasName } from "../helpers/database";
 
 interface SiswaRekapProps {
   id: number;
@@ -130,13 +124,17 @@ export default function Rekap(props: RekapRrops) {
   useEffect(() => {
     if (allsiswas.length == 0 || !db) return;
 
-    getSiswasKelasName(allsiswas.map((s) => s.id)).then((siswasKelasName) => {
-      setSiswasKelasName(
-        siswasKelasName.map((s) => {
-          return { id: s.siswa_id, kelasName: s.kelas_name };
-        })
-      );
-    });
+    const ids = allsiswas.map((s) => s.id).join(",");
+    const stmt = db.prepare(
+      `SELECT siswa.id as siswa_id, kelas.name as kelas_name FROM siswa INNER JOIN kelas ON siswa.kelas_id = kelas.id WHERE siswa.id IN (${ids})`
+    );
+    const rows: { id: number; kelasName: string }[] = [];
+    while (stmt.step()) {
+      const row = stmt.getAsObject() as any;
+      rows.push({ id: row.siswa_id as number, kelasName: row.kelas_name as string });
+    }
+    stmt.free();
+    setSiswasKelasName(rows);
   }, [allsiswas, db]);
 
   useEffect(() => {
@@ -169,15 +167,13 @@ GROUP BY s.id, s.fullname, s.kelas_id
 ORDER BY skor ${ordering};
     `;
 
-      const stmt_ptr = await non_blocking_db_prepare(sql);
+      const stmt = db.prepare(sql);
       let result: SiswaRekapProps[] = [];
 
-      while (await non_blocking_db_step(stmt_ptr)) {
-        const row: SiswaRekapProps = (await non_blocking_db_get_as_object(
-          stmt_ptr
-        )) as any;
-        result.push(row);
+      while (stmt.step()) {
+        result.push(stmt.getAsObject() as any);
       }
+      stmt.free();
 
       if (props.kelasId) {
         result = result.filter((a) => a.kelas_id == props.kelasId);
